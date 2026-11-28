@@ -370,7 +370,7 @@ def pick_topics(
         base.query = str(it.get("query") or name)
         base.angle = str(it.get("angle", ""))
         base.hashtags = [str(h) for h in it.get("hashtags", [])][:5]
-        if base.name:
+        if base.name and base.name.lower() not in used_l:
             picked.append(base)
     if slots:
         return _one_per_pillar(picked, topics, slots, used_l, cfg)

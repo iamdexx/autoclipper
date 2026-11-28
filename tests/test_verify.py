@@ -772,3 +772,44 @@ def test_a_retried_topic_keeps_its_finished_title_in_the_history(tmp_path, monke
     monkeypatch.setattr(top10, "make", fake_make)
     assert pipeline.make_top10("gta 6", "", cfg, st) is None
     assert seen == [["Why GTA 6 Took 13 Years"]]
+
+
+def _topics_tried(tmp_path, monkeypatch, results, **top10_cfg):
+    from dataclasses import replace
+
+    from autoclipper.state import State
+
+    cfg = _cfg(tmp_path)
+    cfg = replace(cfg, top10=replace(cfg.top10, **top10_cfg))
+    st = State(tmp_path / "s.json")
+    tried = []
+
+    def fake_pick(c, used, state=None):
+        return (f"topic {len(tried)}", "")
+
+    def fake_make(topic, angle, c, state):
+        tried.append(topic)
+        return results[len(tried) - 1]
+
+    monkeypatch.setattr(top10, "pick_topic", fake_pick)
+    monkeypatch.setattr(pipeline, "make_top10", fake_make)
+    return pipeline.run_top10(cfg, st), tried
+
+
+def test_a_failed_explainer_topic_hands_over_to_the_next_one(tmp_path, monkeypatch):
+    made, tried = _topics_tried(tmp_path, monkeypatch, [None, "ok.mp4"], per_run=1, attempts=2)
+    assert made == 1 and tried == ["topic 0", "topic 1"]
+
+
+def test_explainer_attempts_stop_at_the_limit_and_after_a_success(tmp_path, monkeypatch):
+    made, tried = _topics_tried(tmp_path, monkeypatch, [None, None, "x"], per_run=1, attempts=2)
+    assert made == 0 and len(tried) == 2
+    made, tried = _topics_tried(tmp_path, monkeypatch, ["ok.mp4", "x"], per_run=1, attempts=2)
+    assert made == 1 and len(tried) == 1
+
+
+def test_an_explicit_attempt_limit_below_per_run_is_kept(tmp_path, monkeypatch):
+    made, tried = _topics_tried(tmp_path, monkeypatch, [None, None, "x"], per_run=3, attempts=2)
+    assert made == 0 and len(tried) == 2
+    made, tried = _topics_tried(tmp_path, monkeypatch, [None, "a", "b"], per_run=2, attempts=0)
+    assert made == 1 and len(tried) == 2
