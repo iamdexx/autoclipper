@@ -633,3 +633,12 @@ def test_caption_style_is_one_setting_for_every_format(tmp_path):
 def test_image_matching():
     assert images.matches("Justin Tucker field goal", "File:Justin Tucker kicks a field goal.jpg")
     assert not images.matches("Justin Tucker field goal", "File:Sunset over the bay.jpg")
+
+
+def test_pick_topics_skips_a_used_topic_the_model_picks_again(tmp_path, monkeypatch):
+    cfg = _cfg(tmp_path)
+    fake = json.dumps([{"topic": "Failed"}, {"topic": "Fresh"}])
+    monkeypatch.setattr(trends, "_llm", lambda prompt, cfg_: fake)
+    topics = [Topic("failed", "g", 9), Topic("fresh", "g", 1)]
+    picked = trends.pick_topics(topics, cfg, used=["FAILED"])
+    assert [t.name for t in picked] == ["fresh"]

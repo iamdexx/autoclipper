@@ -207,7 +207,7 @@ class Review:
 class TopTen:
     enabled: bool = False
     per_run: int = 1  # how many Top-10 videos to make per run
-    attempts: int = 1  # topics to try per run until per_run are made
+    attempts: int = 0  # topics to try per run until per_run are made (0 = per_run)
     # ranking  = "Ranking The Most ... Moments": ~6 clips back to back with their own audio, a
     #            colour title banner + tease, a 1..N list on the left that fills in per clip,
     #            narrator hook + one line per clip (or, with narrate off, the clip's own speech

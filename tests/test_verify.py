@@ -806,3 +806,10 @@ def test_explainer_attempts_stop_at_the_limit_and_after_a_success(tmp_path, monk
     assert made == 0 and len(tried) == 2
     made, tried = _topics_tried(tmp_path, monkeypatch, ["ok.mp4", "x"], per_run=1, attempts=2)
     assert made == 1 and len(tried) == 1
+
+
+def test_an_explicit_attempt_limit_below_per_run_is_kept(tmp_path, monkeypatch):
+    made, tried = _topics_tried(tmp_path, monkeypatch, [None, None, "x"], per_run=3, attempts=2)
+    assert made == 0 and len(tried) == 2
+    made, tried = _topics_tried(tmp_path, monkeypatch, [None, "a", "b"], per_run=2, attempts=0)
+    assert made == 1 and len(tried) == 2

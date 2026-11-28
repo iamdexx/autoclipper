@@ -322,7 +322,8 @@ def make_top10(
 
 def run_top10(cfg: Config, state: State) -> int:
     n = tried = 0
-    while n < cfg.top10.per_run and tried < max(cfg.top10.attempts, cfg.top10.per_run):
+    limit = cfg.top10.attempts or cfg.top10.per_run
+    while n < cfg.top10.per_run and tried < limit:
         tried += 1
         pick = top10.pick_topic(cfg, state.used_topics("top10"), state)
         if not pick:
