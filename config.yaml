@@ -145,6 +145,7 @@ trends:
 top10:
   enabled: true
   per_run: 1
+  attempts: 2           # a topic that fails its checks hands over to one more topic in the same run
   style: explainer      # explainer (a scripted "How / Why ..." story over real photos, every beat fact-checked) |
                         # ranking (clips + title banner + filling 1..N list, clip audio) |
                         # ranking (clips + title banner + filling 1..N list, clip audio) |
