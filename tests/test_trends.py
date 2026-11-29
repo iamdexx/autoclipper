@@ -212,8 +212,10 @@ def test_on_focus_side_pillars_and_excluded_words(tmp_path):
 def test_config_mix_is_mostly_gta_with_gaming_on_the_side():
     t = Config.load(ROOT / "config.yaml").trends
     assert len(t.pillars) >= 6 and all(p.queries for p in t.pillars)
-    capped = [p for p in t.pillars if p.max_share < 1]
-    assert [p.name for p in capped] == ["clipping gta 6"]
+    for p in t.pillars:  # the audience is players, not people hoping to earn from clipping them
+        assert not any(
+            w in f"{p.name} {p.angle} {' '.join(p.queries)}".lower() for w in ("money", "clipping")
+        )
     side = [p for p in t.pillars if p.keywords]
     assert side and 0.65 <= 1 - len(side) / len(t.pillars) <= 0.8
     cfg = Config.load(ROOT / "config.yaml")
