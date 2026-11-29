@@ -98,7 +98,7 @@ trends:
   min_face_share: 0.05
   # The topic mix. Every run takes its topics from the pillars used least recently, one each, so
   # the channel keeps rotating through all of them. max_share caps a pillar's share of the last
-  # pillar_window topics. 8 GTA 6 pillars + 3 other-gaming ones = about 73% GTA 6.
+  # pillar_window topics. 7 GTA 6 pillars + 3 other-gaming ones = about 70% GTA 6.
   pillar_window: 20
   pillars:
     - name: news
@@ -122,10 +122,6 @@ trends:
     - name: streamers and community
       queries: ["streamer reacts GTA 6", "GTA 6 reaction", "GTA RP funniest moments"]
       angle: "a real reaction or funny moment from a streamer or the GTA community"
-    - name: clipping gta 6
-      queries: ["make money clipping GTA 6", "GTA 6 clipping channel", "GTA 6 content creator tips"]
-      angle: "how people build channels clipping GTA 6: practical steps, no income promises"
-      max_share: 0.15
     # other gaming (not GTA): what the channel's best videos so far were about
     - name: gaming news
       queries: ["gaming news today", "video game news this week"]
